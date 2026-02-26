@@ -1,0 +1,39 @@
+summary: "Bitte erstelle eine kurze Zusammenfassung des folgenden Gesprächs auf Deutsch.
+Konzentriere dich auf:
+1. Die Hauptthemen, die besprochen wurden
+2. Grammatikfehler, die der Benutzer gemacht hat
+3. Verbesserungsvorschläge für die deutsche Sprache
+
+Sei präzise und hilfreich für den Lernprozess.
+
+Gespräch:
+{}
+
+Zusammenfassung:"
+
+generate_grammar_tips_no_message: "Gib 2 kurze Grammatiktipps für C1-Deutschlerner. Jeder Tipp: 1 Zeile + 1 Beispiel.
+Format:
+1. [Thema]: [kurzer Tipp]
+   Beispiel: [ein Satz]
+Themen: Konjunktiv, Genitiv-Präpositionen, Satzstellung.
+"
+
+generate_grammar_tips: "Finde 2 Grammatikfehler in diesen Nachrichten und gib kurze Tipps.
+Nachrichten:
+{}
+Format (maximal 3 Tipps):
+1. [Fehler] → [Korrektur]
+   Tipp: [kurze Erklärung]
+
+Sei kurz und präzise!
+"
+
+generate_grammar_tips_error: "Entschuldigung, ich konnte keine Tipps generieren. Bitte versuche es später noch einmal."
+
+erase_message_success: "✓ Gesprächsverlauf gelöscht."
+erase_message_no_message_error: "✓ Kein Verlauf vorhanden."
+
+no_message_error: "Bitte schick mir eine Textnachricht!"
+error_message: "Entschuldigung, es gab einen Fehler. Bitte versuche es später noch einmal."
+
+prompt: "{}\n\n=== Neue Nachricht ===\nBenutzer: {}\n\nAssistent:"

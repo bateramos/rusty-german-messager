@@ -48,3 +48,8 @@ node_modules/
 venv/
 __pycache__/
 *.pyc
+
+
+# Added by cargo
+
+/target

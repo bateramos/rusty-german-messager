@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    volumes:
+      # Persist Ollama models between restarts
+      - ollama_data:/root/.ollama
+      - ./models:/root/models
+    environment:
+      # Configure Ollama to listen on all interfaces
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_NUM_PARALLEL=3
+      - OLLAMA_NUM_THREAD=4
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Resource limits for 4GB system
+    deploy:
+      resources:
+        limits:
+          memory: 3.5G
+        reservations:
+          memory: 2.5G
+    networks:
+      - german-bot-network
+
+  rusty-bot:
+    build:
+      context: ./rusty-bot
+      dockerfile: Dockerfile
+    container_name: rusty-bot
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      # Persist conversation memory between restarts
+      - bot_data:/data
+    environment:
+      - RUST_LOG=info
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:1b}
+      - MAX_WINDOW_SIZE=${MAX_WINDOW_SIZE:-10}
+      - MEMORY_PATH=/data/conversation_memory.json
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+    networks:
+      - german-bot-network
+
+volumes:
+  # Persistent storage for Ollama models (~4GB for llama3.2)
+  ollama_data:
+    driver: local
+  # Persistent storage for conversation memory (JSON)
+  bot_data:
+    driver: local
+
+networks:
+  # Internal network for service communication
+  german-bot-network:
+    driver: bridge

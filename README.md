@@ -25,96 +25,27 @@ docker compose logs -f
 ## Architecture
 
 ```
-┌────────────────────────────────────┐
-│  Arduino UNO Q (4GB RAM)           │
-│                                    │
-│  ┌──────────────────────────────┐ │
-│  │   Docker Compose             │ │
-│  │                              │ │
-│  │  ┌────────┐    ┌──────────┐ │ │
-│  │  │Ollama  │←───│ZeroClaw  │ │ │
-│  │  │Llama3.2│    │Telegram  │ │ │
-│  │  └────────┘    └──────────┘ │ │
-│  └──────────────────────────────┘ │
-└────────────────────────────────────┘
-         ↓
-  [Telegram API]
-```
-
-## Features
-
-- ✅ **Chat in German** - Practice German conversation
-- ✅ **Context-aware** - Bot remembers conversation
-- ✅ **Weekly reports** - Get learning feedback
-- ✅ **Secure storage** - Encrypted SQLite database
-- ✅ **Docker-based** - Easy deployment and updates
-- ✅ **Resource optimized** - Runs on 4GB RAM
-
-## Project Structure
-
-```
-.
-├── docker-compose.yml      # Service orchestration
-├── .env.example           # Environment template
-├── zeroclaw/
-│   ├── Dockerfile         # ZeroClaw container
-│   └── config.toml        # Bot configuration
-├── docs/
-│   ├── README.md          # Full documentation
-│   ├── phase-0-docker-setup.md
-│   ├── phase-1-basic-telegram-reply.md
-│   └── ...
-└── README.md              # This file
+┌─────────┐      ┌────────────┐      ┌─────────┐
+│ Telegram│─────▶│ rusty-bot  │─────▶│ Ollama  │
+│  User   │◀─────│ (teloxide) │◀─────│ (LLM)   │
+└─────────┘      └────────────┘      └─────────┘
+                      5MB             2.5GB
 ```
 
 ## Requirements
 
-- Arduino UNO Q (4GB RAM) or similar SBC
-- Docker Engine 24.0+
 - Docker Compose 2.20+
-- Internet connection
 - Telegram account
-
-## Installation
-
-See [Phase 0: Docker Setup](docs/phase-0-docker-setup.md) for detailed instructions.
-
-## Common Commands
-
-```bash
-# Start services
-docker compose up -d
-
-# View logs
-docker compose logs -f
-
-# Restart bot
-docker compose restart zeroclaw
-
-# Stop everything
-docker compose down
-
-# Update images
-docker compose pull && docker compose up -d
-```
-
-## Resource Usage
-
-| Component | RAM Usage | Disk Space |
-|-----------|-----------|------------|
-| Ollama (Llama 3.2:3b) | ~2.5GB | ~2GB |
-| ZeroClaw Bot | ~256MB | ~100MB |
-| Docker Overhead | ~300MB | ~500MB |
-| **Total** | **~3GB** | **~3GB** |
 
 ## Development Phases
 
 - [x] **Phase 0**: Docker infrastructure setup
-- [ ] **Phase 1**: Basic Telegram replies
-- [ ] **Phase 2**: German responses with Ollama
-- [ ] **Phase 3**: Conversation memory
-- [ ] **Phase 4**: Secure message storage
-- [ ] **Phase 5**: Weekly learning reports
+- [x] **Phase 1**: Basic Telegram replies
+- [x] **Phase 2**: German responses with Ollama
+- [x] **Phase 3**: Conversation memory
+- [ ] **Phase 4**: Multi-language support
+- [ ] **Phase 5**: Secure message storage
+- [ ] **Phase 6**: Weekly/daily learning reports
 
 ## Documentation
 

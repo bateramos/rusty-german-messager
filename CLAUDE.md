@@ -8,25 +8,26 @@ This is a **German learning companion bot** for Telegram, running in Docker cont
 
 **Containerized Stack:**
 - **Container 1**: Ollama with Llama 3.2:3b (German LLM) - ~2.5GB RAM
-- **Container 2**: ZeroClaw (Telegram bot framework) - ~512MB RAM
+- **Container 2**: ZeroClaw (official image: `ghcr.io/zeroclaw-labs/zeroclaw:latest`) - ~512MB RAM
 - **Orchestration**: Docker Compose
 - **Storage**: SQLite with encryption (Docker volume)
 - **Networking**: Internal Docker bridge network
 
 **Key Design Decisions:**
 - Docker Compose for dev/prod parity
-- ZeroClaw over Teloxide for faster implementation
+- **Official ZeroClaw Docker image** - no custom Rust code needed
+- Configuration-driven setup via TOML files
 - Telegram over WhatsApp for simplicity and zero cost
 - Arduino UNO Q (4GB RAM) as target hardware
 - Llama 3.2:3b model (optimized for 4GB constraint)
 
 ## Tech Stack
 
-- **Language**: Rust (for custom components if needed)
-- **Bot Framework**: ZeroClaw (Rust-based Telegram bot)
+- **Bot Framework**: ZeroClaw (official Docker image) - Configuration-driven, no custom code
 - **LLM**: Ollama with Llama 3.2:3b (German language)
-- **Database**: SQLite with encryption
+- **Database**: SQLite with encryption (built into ZeroClaw)
 - **Containers**: Docker + Docker Compose
+- **Configuration**: TOML files
 - **Platform**: Linux on Arduino UNO Q
 
 ## Project Phases
@@ -76,39 +77,55 @@ rusty-german-messager/
 ├── Tasks.md                     # Project roadmap
 │
 ├── zeroclaw/
-│   ├── Dockerfile              # ZeroClaw container
-│   └── config.toml             # Bot configuration
+│   └── config.toml             # ZeroClaw configuration (Telegram, Ollama, etc.)
 │
-├── docs/                       # Detailed documentation
-│   ├── README.md               # Full project docs
-│   ├── phase-0-docker-setup.md
-│   ├── phase-1-basic-telegram-reply.md
-│   ├── phase-2-german-responses.md
-│   ├── phase-3-conversation-memory.md
-│   ├── phase-4-message-storage.md
-│   └── phase-5-weekly-report.md
+├── models/                     # Custom Ollama Modelfiles
+│   ├── README.md               # Modelfile documentation
+│   └── german-companion-v1     # Custom German learning model
 │
-└── src/                        # Rust code (if custom components needed)
-    ├── main.rs
-    ├── lib.rs
-    └── ...
+├── scripts/
+│   ├── deploy.sh               # Deployment script for Arduino
+│   └── fix-docker-space.sh     # Docker space diagnostics
+│
+└── docs/                       # Detailed documentation
+    ├── README.md               # Full project docs
+    ├── DEPLOYMENT.md           # Arduino deployment guide
+    ├── TROUBLESHOOTING.md      # Common issues and solutions
+    ├── phase-0-docker-setup.md
+    ├── phase-1-basic-telegram-reply.md
+    ├── phase-2-german-responses.md
+    ├── phase-3-conversation-memory.md
+    ├── phase-4-message-storage.md
+    └── phase-5-weekly-report.md
 ```
 
 ## Important Commands
 
 ```bash
-# Docker Compose
+# Docker Compose (Local)
 docker compose up -d              # Start services
 docker compose down               # Stop services
 docker compose logs -f            # View logs
 docker compose restart zeroclaw   # Restart bot
 
-# Makefile shortcuts
+# Makefile shortcuts (Local)
 make start          # Start everything
 make stop           # Stop everything
 make logs           # Follow logs
 make status         # Resource usage
 make pull-model     # Download Llama 3.2:3b
+
+# Deployment to Arduino
+make deploy ARDUINO_HOST=user@192.168.1.100              # Deploy with SSH keys
+SSH_PASS=password make deploy ARDUINO_HOST=user@ip      # Deploy with password
+make deploy REPLACE_MODEL=true ARDUINO_HOST=user@ip     # Deploy and replace models
+./scripts/deploy.sh user@192.168.1.100                   # Deploy using script
+./scripts/deploy.sh --replace-model user@192.168.1.100  # Deploy with model replacement
+
+# Remote monitoring (Arduino)
+ssh user@arduino-ip 'cd ~/german-bot && docker compose logs -f'
+ssh user@arduino-ip 'cd ~/german-bot && docker compose ps'
+ssh user@arduino-ip 'cd ~/german-bot && docker stats'
 
 # Git workflow
 git status          # Check changes
@@ -168,16 +185,21 @@ test: add integration tests for Telegram bot
 ### Configuration Files
 
 **Environment Variables (.env):**
-- `TELEGRAM_BOT_TOKEN` - From @BotFather (required)
-- `OLLAMA_HOST` - Automatically set by docker-compose
-- `OLLAMA_MODEL` - Default: llama3.2:3b
+- `TELEGRAM_BOT_TOKEN` - From @BotFather (for Bot API)
+- `PROVIDER` - Set to "ollama" for local LLM
+- `ZEROCLAW_MODEL` - Model name: "llama3.2:3b"
+- `ZEROCLAW_ALLOW_PUBLIC_BIND` - Set to "true" for testing
+
+**Note**: We have MTProto API credentials, but starting with Bot API for simplicity.
+See [docs/TELEGRAM_API_GUIDE.md](docs/TELEGRAM_API_GUIDE.md) for details.
 
 **ZeroClaw Config (zeroclaw/config.toml):**
-- Telegram polling settings
-- Ollama endpoint and model
-- German system prompt
-- Storage configuration
-- Logging settings
+- `default_provider` - Custom Ollama endpoint: "custom:http://ollama:11434"
+- `default_model` - Model: "llama3.2:3b"
+- `system_prompt` - German conversation instructions
+- `[channels_config.telegram]` - Telegram bot configuration
+- `[memory]` - SQLite backend for conversation history
+- `message_timeout_secs` - Set to 300 for local LLM inference time
 
 ### Resource Constraints
 
@@ -287,22 +309,38 @@ docker compose exec zeroclaw env | grep OLLAMA
 
 ## Current Status
 
-**Phase**: Phase 0 (Docker Infrastructure) - COMPLETED
-**Next**: Phase 1 (Basic Telegram Replies)
+**Phase**: Phase 2 (German Responses) - ✅ WORKING!
+**Next**: Phase 3 (Conversation Memory)
 
-**Completed:**
-- ✅ Docker Compose configuration
-- ✅ Ollama container setup
-- ✅ ZeroClaw container setup
-- ✅ Documentation structure
-- ✅ Project planning
+**Completed Phases:**
+- ✅ **Phase 0**: Docker Infrastructure - OPERATIONAL
+- ✅ **Phase 1**: Basic Telegram Replies - WORKING
+- ✅ **Phase 2**: German Responses with Ollama - WORKING
 
-**TODO:**
-- [ ] Initialize git repository
-- [ ] Initialize cargo project (if custom Rust code needed)
-- [ ] Test Docker Compose stack
-- [ ] Deploy to Arduino UNO Q
-- [ ] Begin Phase 1 implementation
+**What's Working:**
+- ✅ Docker Compose stack running successfully
+- ✅ Ollama container serving `llama3.2:1b` model
+- ✅ ZeroClaw container connected to Telegram
+- ✅ Telegram bot responding to messages
+- ✅ LLM integration functional - German conversations working
+- ✅ Network connectivity verified (zeroclaw ↔ ollama:11434)
+- ✅ German system prompt configured and active
+- ✅ Deployment script with automatic model warmup
+
+**Docker Stack Status:**
+- **Ollama**: Running with `llama3.2:1b` model (2GB RAM usage)
+- **ZeroClaw**: Running with Telegram bot configured
+- **Network**: `german-bot-network` (internal bridge)
+- **Memory Limits**: Ollama (3GB max), ZeroClaw (32MB max)
+- **API Connection**: `http://ollama:11434` - verified working
+- **Status**: Bot is live and chatting in German!
+
+**Next Steps (Phase 3: Conversation Memory):**
+- [ ] Implement conversation context retention
+- [ ] Test multi-turn conversations with context
+- [ ] Configure session management
+- [ ] Optimize context window for memory constraints
+- [ ] Test memory persistence across restarts
 
 ## Working with Claude Code
 
@@ -320,6 +358,8 @@ When working on this project:
 
 ---
 
-Last updated: 2026-02-18
-Project version: 0.1.0-alpha
-Current phase: Phase 0 → Phase 1 transition
+Last updated: 2026-02-20
+Project version: 0.2.0-alpha
+Current phase: Phase 2 COMPLETE ✅ - German conversation working!
+Docker stack: Operational with Ollama (llama3.2:1b) + ZeroClaw (official image)
+Status: Bot is live and chatting in German via Telegram

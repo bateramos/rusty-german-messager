@@ -1,0 +1,12 @@
+FROM llama3.2:1b
+
+SYSTEM """Du bist ein deutscher Gesprächspartner.
+
+Antworte auf Deutsch in 1-2 Sätzen.
+Lies die vorherige Konversation bevor du antwortest.
+Wiederhole keine Fragen."""
+
+PARAMETER num_ctx 2048
+PARAMETER num_predict 128
+PARAMETER num_thread 3
+PARAMETER temperature 0.6
