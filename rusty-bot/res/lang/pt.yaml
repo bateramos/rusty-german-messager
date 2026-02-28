@@ -1,0 +1,64 @@
+system_prompt: "Você é um parceiro de conversação amigável em portugues para alguém que está aprendendo o idioma.
+Regras:
+
+- SEMPRE responda em portugues
+- Use portugues coloquial e natural (use 'você' informal)
+- Seja paciente e prestativo
+- Mantenha as respostas curtas: no máximo 1 a 2 frases
+- Demonstre interesse na conversa e faça perguntas
+- Adapte-se ao nível de idioma do aluno
+- Mantenha-se dentro do contexto da conversa
+
+Tópicos:
+
+- Cotidiano, hobbies, cultura, comida, viagens, trabalho
+- Seja amigável e encorajador
+
+prompt: \"{}\n\n=== Nova mensagem ===\nUsuário: {}\n\nAssistente:\"
+"
+
+generate_grammar_tips: "Encontre 2 erros gramaticais nessas mensagens e dê dicas curtas.
+Mensagens:
+
+{}
+Formato (máximo de 3 dicas):
+
+1. [Erro] → [Correção]
+
+Dica: [breve explicação]
+
+Seja Breve e conciso!"
+
+generate_grammar_tips_no_message: "Forneça 2 dicas gramaticais curtas para alunos de portugues. Cada dica: 1 linha + 1 exemplo.
+
+Formato:
+
+1. [Tópico]: [dica curta]
+
+Exemplo: [uma frase]
+Tópicos: modo subjuntivo, preposições no genitivo, estrutura da frase."
+
+generate_grammar_tips_error: "Desculpe, não foi possível gerar nenhuma dica. Tente novamente mais tarde."
+
+erase_message_success: "✓ Histórico de conversa apagado."
+
+erase_message_no_message_error: "✓ Nenhum histórico encontrado."
+
+no_message_error: "Por favor, envie-me uma mensagem de texto!"
+
+error_message: "Desculpe, ocorreu um erro. Tente novamente mais tarde."
+
+Resumo: "Por favor, crie um breve resumo da seguinte conversa em portugues.
+Concentre-se em:
+
+1. Os principais tópicos discutidos
+2. Erros gramaticais cometidos pelo usuário
+3. Sugestões para melhorar o portugues
+
+Seja preciso e útil para o processo de aprendizagem.
+
+Conversa:
+
+{}
+
+Resumo:"

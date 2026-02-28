@@ -99,11 +99,13 @@ async fn handle_command(
     translations: Arc<Translations>,
 ) -> ResponseResult<()> {
     let user_id = msg.chat.id.0;
-    let mut store = memory_store.lock().await;
+    let store = memory_store.lock().await;
     let ui_lang = store.users.get(&user_id).map(|u| u.learning_lang).unwrap_or(Lang::DEU);
+    drop(store);
 
     match cmd {
         Command::Clear => {
+            let mut store = memory_store.lock().await;
             if let Some(user_memory) = store.users.get_mut(&user_id) {
                 user_memory.clear();
                 save_memory(&store, &memory_path).await;
@@ -113,6 +115,7 @@ async fn handle_command(
                 let msg_text = translations.get(ui_lang, "erase_message_no_message_error");
                 bot.send_message(msg.chat.id, msg_text).await?;
             }
+            drop(store);
         }
         Command::Tips => {
             // Send typing indicator
@@ -159,16 +162,17 @@ async fn handle_command(
 
             let lang_code = parts[1];
             if let Some(new_lang) = Lang::from_code(lang_code) {
-                let mut store = memory_store.lock().await;
                 let max_window_size = env::var("MAX_WINDOW_SIZE")
                     .unwrap_or_else(|_| "10".to_string())
                     .parse::<usize>()
                     .unwrap_or(10);
 
+                let mut store = memory_store.lock().await;
                 let user_memory = store.get_or_create_user(user_id, max_window_size);
                 user_memory.set_learning_lang(new_lang);
 
                 save_memory(&store, &memory_path).await;
+                drop(store);
 
                 let msg_text = format!("✓ Learning language changed to {}.", new_lang.to_display_name());
                 bot.send_message(msg.chat.id, msg_text).await?;
@@ -178,7 +182,6 @@ async fn handle_command(
             }
         }
     }
-    drop(store);
 
     Ok(())
 }
@@ -210,11 +213,9 @@ async fn handle_message(
 
     info!("Received message from user {}: {}", user_id, text);
 
-    // Send "typing" action
     bot.send_chat_action(msg.chat.id, teloxide::types::ChatAction::Typing)
         .await?;
 
-    // Get or create user memory
     let max_window_size = env::var("MAX_WINDOW_SIZE")
         .unwrap_or_else(|_| "10".to_string())
         .parse::<usize>()
@@ -223,25 +224,21 @@ async fn handle_message(
     let mut store = memory_store.lock().await;
     let user_memory = store.get_or_create_user(user_id, max_window_size);
 
-    // Check if we need to summarize before adding new message
     if user_memory.needs_summarization() {
         info!("Window full for user {}, generating summary...", user_id);
 
         let messages_to_summarize = user_memory.get_messages_to_summarize();
 
-        // Drop the lock while we call Ollama
         drop(store);
 
         match generate_summary(&messages_to_summarize, &translations, &ui_lang).await {
             Ok(summary) => {
                 info!("Summary generated: {}", summary);
 
-                // Re-acquire lock and apply summary
                 let mut store = memory_store.lock().await;
                 let user_memory = store.get_or_create_user(user_id, max_window_size);
                 user_memory.apply_summary(summary);
 
-                // Save to disk
                 save_memory(&store, &memory_path).await;
 
                 info!("Summary applied and saved for user {}", user_id);
@@ -250,36 +247,32 @@ async fn handle_message(
                 warn!("Failed to generate summary: {}", e);
             }
         }
-        // Re-acquire lock for further processing
         store = memory_store.lock().await;
     }
 
-    // Add user message to window
     let user_memory = store.get_or_create_user(user_id, max_window_size);
     user_memory.add_message("user", text);
 
-    // Build context for Ollama
-    // Note: System prompt is already in the Ollama Modelfile
     let context = user_memory.build_context();
+    let system_prompt = translations.get(ui_lang, "system_prompt");
     let prompt = format!(
-        "{}\n\n=== Neue Nachricht ===\nUser: {}\n\nAssistent:",
-        context, text
+        "{}\n\n{}\n\n=== Neue Nachricht ===\nUser: {}\n\nAssistent:",
+        system_prompt, context, text
     );
 
-    // Drop the lock while we call Ollama
     drop(store);
 
-    // Call Ollama with context
+    bot.send_chat_action(msg.chat.id, teloxide::types::ChatAction::Typing)
+        .await?;
+
     match call_ollama(&prompt).await {
         Ok(response) => {
             info!("Sending response to user {}: {}", user_id, response);
 
-            // Add assistant response to memory
             let mut store = memory_store.lock().await;
             let user_memory = store.get_or_create_user(user_id, max_window_size);
             user_memory.add_message("assistant", &response);
 
-            // Save to disk
             save_memory(&store, &memory_path).await;
 
             bot.send_message(msg.chat.id, response).await?;
@@ -298,18 +291,15 @@ async fn handle_message(
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // Initialize logging
     env_logger::init();
 
     info!("Starting German Telegram Bot with Conversation Memory...");
 
-    // Get bot token from environment
     let bot_token = env::var("TELEGRAM_BOT_TOKEN")
         .expect("TELEGRAM_BOT_TOKEN must be set");
 
     let bot = Bot::new(bot_token);
 
-    // Memory file path
     let memory_path = env::var("MEMORY_PATH")
         .unwrap_or_else(|_| "/data/conversation_memory.json".to_string());
 
@@ -321,7 +311,6 @@ async fn main() -> Result<()> {
         .unwrap_or(10);
     info!("Max Window Size: {}", max_window_size);
 
-    // Load or create memory store
     let memory_store = if Path::new(&memory_path).exists() {
         match MemoryStore::load_from_file(&memory_path) {
             Ok(store) => {
@@ -341,16 +330,13 @@ async fn main() -> Result<()> {
     let memory_store = Arc::new(Mutex::new(memory_store));
     let memory_path = Arc::new(memory_path);
 
-    // Load translations (compiled at build time)
     let translations = Arc::new(Translations::new());
     info!("Translations loaded");
 
     info!("Bot initialized successfully");
 
-    // Create dispatcher with memory
     let handler = Update::filter_message()
         .branch(
-            // Branch 1: Handle commands (like /clear)
             dptree::entry()
                 .filter_command::<Command>()
                 .endpoint({
@@ -366,7 +352,6 @@ async fn main() -> Result<()> {
                 }),
         )
         .branch(
-            // Branch 2: Handle regular messages
             dptree::endpoint({
                 let memory_store = memory_store.clone();
                 let memory_path = memory_path.clone();
@@ -380,7 +365,6 @@ async fn main() -> Result<()> {
             }),
         );
 
-    // Start the bot
     info!("Starting message handler...");
     Dispatcher::builder(bot, handler)
         .enable_ctrlc_handler()

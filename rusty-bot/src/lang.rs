@@ -14,7 +14,8 @@ impl Translations {
     pub fn get(&self, lang: Lang, key: &str) -> String {
         let value = match lang {
             Lang::DEU => LANG_DEU.get(key),
-            _ => LANG_DEU.get(key), // Fallback to German for now
+            Lang::ENG => LANG_ENG.get(key),
+            Lang::PT => LANG_PT.get(key),
         };
 
         value

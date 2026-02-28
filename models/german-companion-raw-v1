@@ -1,0 +1,8 @@
+FROM llama3.2:3b
+
+# 2. Parameter anpassen (z.B. Kreativität senken für präzisen Code)
+PARAMETER temperature 0.6
+PARAMETER num_ctx 2048
+PARAMETER num_predict 256
+PARAMETER num_gpu 0
+PARAMETER num_thread 3

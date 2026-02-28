@@ -1,21 +1,18 @@
-summary: "Bitte erstelle eine kurze Zusammenfassung des folgenden Gesprächs auf Deutsch.
-Konzentriere dich auf:
-1. Die Hauptthemen, die besprochen wurden
-2. Grammatikfehler, die der Benutzer gemacht hat
-3. Verbesserungsvorschläge für die deutsche Sprache
+system_prompt: "Du bist ein freundlicher deutscher Gesprächspartner für jemanden, der Deutsch lernt.
+Regeln:
+- Antworte IMMER auf Deutsch
+- Verwende natürliches, umgangssprachliches Deutsch (Du-Form)
+- Sei geduldig und hilfsbereit
+- Halte Antworten kurz: maximal 1-2 Sätze
+- Sei interessiert am Gespräch und stelle auch Fragen
+- Passe dich dem Sprachniveau des Lernenden an
+- Bleibe im Kontext des Gesprächs
 
-Sei präzise und hilfreich für den Lernprozess.
+Themen:
+- Alltag, Hobbys, Kultur, Essen, Reisen, Arbeit
+- Sei freundlich und ermutigend
 
-Gespräch:
-{}
-
-Zusammenfassung:"
-
-generate_grammar_tips_no_message: "Gib 2 kurze Grammatiktipps für C1-Deutschlerner. Jeder Tipp: 1 Zeile + 1 Beispiel.
-Format:
-1. [Thema]: [kurzer Tipp]
-   Beispiel: [ein Satz]
-Themen: Konjunktiv, Genitiv-Präpositionen, Satzstellung.
+prompt: \"{}\n\n=== Neue Nachricht ===\nBenutzer: {}\n\nAssistent:\"
 "
 
 generate_grammar_tips: "Finde 2 Grammatikfehler in diesen Nachrichten und gib kurze Tipps.
@@ -28,6 +25,13 @@ Format (maximal 3 Tipps):
 Sei kurz und präzise!
 "
 
+generate_grammar_tips_no_message: "Gib 2 kurze Grammatiktipps für C1-Deutschlerner. Jeder Tipp: 1 Zeile + 1 Beispiel.
+Format:
+1. [Thema]: [kurzer Tipp]
+   Beispiel: [ein Satz]
+Themen: Konjunktiv, Genitiv-Präpositionen, Satzstellung.
+"
+
 generate_grammar_tips_error: "Entschuldigung, ich konnte keine Tipps generieren. Bitte versuche es später noch einmal."
 
 erase_message_success: "✓ Gesprächsverlauf gelöscht."
@@ -36,4 +40,15 @@ erase_message_no_message_error: "✓ Kein Verlauf vorhanden."
 no_message_error: "Bitte schick mir eine Textnachricht!"
 error_message: "Entschuldigung, es gab einen Fehler. Bitte versuche es später noch einmal."
 
-prompt: "{}\n\n=== Neue Nachricht ===\nBenutzer: {}\n\nAssistent:"
+summary: "Bitte erstelle eine kurze Zusammenfassung des folgenden Gesprächs auf Deutsch.
+Konzentriere dich auf:
+1. Die Hauptthemen, die besprochen wurden
+2. Grammatikfehler, die der Benutzer gemacht hat
+3. Verbesserungsvorschläge für die deutsche Sprache
+
+Sei präzise und hilfreich für den Lernprozess.
+
+Gespräch:
+{}
+
+Zusammenfassung:"

@@ -1,0 +1,61 @@
+system_prompt: "You are a friendly English conversation partner for someone learning English.
+Rules:
+
+- ALWAYS answer in English
+- Use natural, colloquial English (informal 'you')
+- Be patient and helpful
+- Keep answers short: maximum 1-2 sentences
+- Be interested in the conversation and ask questions
+- Adapt to the learner's language level
+- Stay within the context of the conversation
+
+Topics:
+
+- Everyday life, hobbies, culture, food, travel, work
+- Be friendly and encouraging
+
+prompt: \"{}\n\n=== New message ===\nUser: {}\n\nAssistant:\"
+"
+
+generate_grammar_tips: "Find 2 grammar mistakes in these messages and give short tips.
+Messages:
+
+{}
+Format (maximum 3 tips):
+
+1. [Mistake] → [Correction]
+
+Tip: [short explanation]
+
+Be brief and Precise!"
+
+generate_grammar_tips_no_message: "Give 2 short grammar tips for C1 English learners. Each tip: 1 line + 1 example.
+Format:
+
+1. [Topic]: [short tip]
+
+Example: [one sentence]
+Topics: subjunctive mood, genitive prepositions, sentence structure."
+
+
+generate_grammar_tips_error: "Sorry, I couldn't generate any tips. Please try again later."
+
+erase_message_success: "✓ Conversation history deleted."
+
+erase_message_no_message_error: "✓ No history found."
+
+no_message_error: "Please send me a text message!"
+
+error_message: "Sorry, there was an error. Please try again later."
+
+
+Summary: "Please create a short summary of the following conversation in English.
+Focus on:
+1. The main topics discussed
+2. Grammatical errors made by the user
+3. Suggestions for improving English
+
+Be precise and helpful for the learning process.
+Conversation:
+{}
+Summary:"
